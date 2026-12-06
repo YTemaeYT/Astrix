@@ -1,0 +1,17 @@
+name: AstrixaHUD
+version: 3.0
+main: ru.astrixa.hud.AstrixaHUD
+api-version: '1.21'
+commands:
+  eco:
+    description: Управление валютой
+    usage: /eco <add|remove|set|balance> <main|credit> <ник> [сумма]
+    permission: astrixa.eco
+    permission-message: Нет прав
+  profile:
+    description: Профиль игрока
+    aliases: [prof]
+permissions:
+  astrixa.eco:
+    description: Управление экономикой
+    default: op
