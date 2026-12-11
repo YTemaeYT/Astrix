@@ -15,8 +15,23 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
       - name: Build plugin
-        run: mvn -B clean package
+        run: mvn -B -U clean package
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
