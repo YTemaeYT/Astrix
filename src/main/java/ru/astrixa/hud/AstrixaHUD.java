@@ -9,19 +9,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class AstrixaHUD extends JavaPlugin {
-
-    // Символы шрифта из ресурспака (astrixa_resourcepack5)
     public static final String COIN = "\uE000";
     public static final String AMETHYST = "\uE001";
     public static final String SWORD = "\uE002";
     public static final String SKULL = "\uE003";
     public static final String CRYSTAL = "\uE004";
-    // Картинки из ресурспака (ui/): баннер и нижняя полоса
     public static final String BANNER = "\uE010";
     public static final String BOTTOM_BAR = "\uE011";
-    // Отрицательный пробел: возврат назад, чтобы текст лёг поверх полосы
     public static final String BACK = "\uF001";
-    // Сдвиг вперёд: ставит текст по центру полосы
     public static final String FWD = "\uF002";
 
     private Economy economy;
@@ -30,11 +25,13 @@ public final class AstrixaHUD extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         economy = new Economy(this);
         hud = new HudManager(this, economy);
         getServer().getPluginManager().registerEvents(new HudListener(this, hud), this);
-        getCommand("eco").setExecutor(this::onEco);
-        getCommand("profile").setExecutor(this::onProfile);
+        if (getCommand("eco") != null) getCommand("eco").setExecutor(this::onEco);
+        if (getCommand("profile") != null) getCommand("profile").setExecutor(this::onProfile);
+        if (getCommand("astrixa") != null) getCommand("astrixa").setExecutor(this::onAdmin);
         task = Bukkit.getScheduler().runTaskTimer(this, hud::refreshAll, 20L, 20L);
         getLogger().info("AstrixaHUD 3.0 включён");
     }
@@ -42,13 +39,12 @@ public final class AstrixaHUD extends JavaPlugin {
     @Override
     public void onDisable() {
         if (task != null) task.cancel();
-        economy.save();
+        if (economy != null) economy.save();
     }
 
     public Economy economy() { return economy; }
     public HudManager hud() { return hud; }
 
-    // /eco add|remove|set|balance <main|credit> <ник> [сумма]
     private boolean onEco(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length < 3) {
             sender.sendMessage(ChatColor.RED + "Использование: /eco <add|remove|set|balance> <main|credit> <ник> [сумма]");
@@ -76,8 +72,9 @@ public final class AstrixaHUD extends JavaPlugin {
         long amount;
         try {
             amount = Long.parseLong(args[3]);
+            if (amount <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            sender.sendMessage(ChatColor.RED + "Сумма должна быть числом");
+            sender.sendMessage(ChatColor.RED + "Сумма должна быть положительным целым числом");
             return true;
         }
         switch (action) {
@@ -89,13 +86,19 @@ public final class AstrixaHUD extends JavaPlugin {
                 return true;
             }
         }
-        sender.sendMessage(ChatColor.GREEN + "Готово: " + target.getName() + " " + currency + " = "
-                + economy.get(target.getUniqueId(), currency));
+        sender.sendMessage(ChatColor.GREEN + "Готово: " + target.getName() + " " + currency + " = " + economy.get(target.getUniqueId(), currency));
         target.sendMessage(ChatColor.GREEN + "Баланс обновлён: " + currency + " = " + economy.get(target.getUniqueId(), currency));
         return true;
     }
 
-    // /profile — блок ПРОФИЛЬ в чате
+    private boolean onAdmin(CommandSender sender, Command cmd, String label, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+            reloadConfig();
+            sender.sendMessage(ChatColor.GREEN + "config.yml перезагружен");
+        } else sender.sendMessage(ChatColor.RED + "Использование: /astrixa reload");
+        return true;
+    }
+
     private boolean onProfile(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Только для игроков");
