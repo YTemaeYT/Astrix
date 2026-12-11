@@ -1,16 +1,64 @@
-# AstrixaHUD — настройки. После правки: /astrixa reload
-# Подстановки: {player} {online} {main} {credit}; иконки: {coin} {amethyst} {sword} {skull} {crystal}
+# AstrixaHUD 3.1 — основные элементы интерфейса настраиваются здесь.
+# Цвета: &0-&f, &l жирный, &o курсив, &r сброс. Применить: /astrixa reload
+# Переменные: {player} {display_name} {rank} {online} {max_players} {world} {ping}
+# {main} {credit} {kills} {deaths} {coin} {amethyst} {sword} {skull} {crystal}
+
+update-interval-ticks: 20
+
 actionbar:
+  enabled: true
+  resource-pack-background: true
+  # Смещение строки влево. Точное положение зависит от символа BACK в ресурспаке.
+  left-offset: 18
   format: "{coin} &e{main}  &8|  {amethyst} &d{credit}"
+
 tab:
+  enabled: true
   banner: true
   banner-lines: 5
   header:
-    - "&fИгрок: &d{player}"
-    - "&fОнлайн: &d{online} &8| {amethyst} &d{credit}"
+    - "&5&l✦ ASTRIXA ✦"
+    - "&fИгрок: &d{player} &8| &fРанг: {rank}"
+    - "&fОнлайн: &d{online}&7/&f{max_players}"
     - "&aastrixa.mcsh.gg"
   footer:
-    - "&a✦ &l&aДОБРО ПОЖАЛОВАТЬ &a✦"
+    - "&7Пинг: &f{ping}ms"
+    - "&a✦ &lДОБРО ПОЖАЛОВАТЬ ✦"
+  player-name-format: "&a✦ &f{player}"
+
+scoreboard:
+  enabled: true
+  title: "&a&lПРОФИЛЬ"
+  resource-pack-background: false
+  lines:
+    - "&aПРОФИЛЬ"
+    - "&a✦ &fНик: &d{player}"
+    - "&a✦ &fРанг: {rank}"
+    - "&a✦ &fМир: &d{world}"
+    - "&aЭКОНОМИКА"
+    - "&e{coin} Монеты: &f{main}"
+    - "&d{amethyst} Аметисты: &f{credit}"
+    - " "
+    - "&aСТАТИСТИКА"
+    - "&7{sword} Убийства: &d{kills}"
+    - "&7{skull} Смерти: &d{deaths}"
+    - "  "
+    - "&aastrixa.mcsh.gg"
+
+join-message:
+  enabled: true
+  format: "&5&l✦ &fДобро пожаловать на &5ASTRIXA &5&l✦"
+
+placeholders:
+  default-rank: "&7[Игрок]"
+
+# Формат permission|ранг. Сильные ранги указывай первыми.
+ranks:
+  permissions:
+    - "astrixa.rank.admin|&c[Админ]"
+    - "astrixa.rank.youtube|&c[YouTube]"
+    - "astrixa.rank.premium|&6[Premium]"
+
 currency:
   main: "Монеты"
   credit: "Аметисты"
