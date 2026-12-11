@@ -1,0 +1,16 @@
+# AstrixaHUD — настройки. После правки: /astrixa reload
+# Подстановки: {player} {online} {main} {credit}; иконки: {coin} {amethyst} {sword} {skull} {crystal}
+actionbar:
+  format: "{coin} &e{main}  &8|  {amethyst} &d{credit}"
+tab:
+  banner: true
+  banner-lines: 5
+  header:
+    - "&fИгрок: &d{player}"
+    - "&fОнлайн: &d{online} &8| {amethyst} &d{credit}"
+    - "&aastrixa.mcsh.gg"
+  footer:
+    - "&a✦ &l&aДОБРО ПОЖАЛОВАТЬ &a✦"
+currency:
+  main: "Монеты"
+  credit: "Аметисты"
