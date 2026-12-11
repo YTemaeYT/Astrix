@@ -3,6 +3,17 @@ version: 7.1
 main: ru.astrixa.hud.AstrixaHUD
 api-version: '1.21'
 commands:
+  merchant:
+    description: Торговец за монеты Astrix
+  shop:
+    description: Магазин за аметисты Astrix
+  relics:
+    description: Артефакты Astrix
+  junkman:
+    description: Обмен ресурсов на кейсы
+  case:
+    description: Кейсы Astrix
+    aliases: [cases]
   eco:
     description: Управление валютой
     usage: /eco <add|remove|set|balance> <main|credit> <ник> [сумма]
