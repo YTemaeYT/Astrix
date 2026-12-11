@@ -1,4 +1,4 @@
-name: Build AstrixaHUD
+name: Build AstrixaHUD 7.1
 on:
   push:
     branches: [main, master]
@@ -20,6 +20,6 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AstrixaHUD-3.1
-          path: target/AstrixaHUD-3.1.jar
+          name: AstrixaHUD-7.1
+          path: target/AstrixaHUD-7.1.jar
           if-no-files-found: error
