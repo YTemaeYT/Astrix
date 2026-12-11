@@ -7,15 +7,21 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public final class HudListener implements Listener {
+    private final AstrixaHUD plugin;
     private final HudManager hud;
 
     public HudListener(AstrixaHUD plugin, HudManager hud) {
+        this.plugin = plugin;
         this.hud = hud;
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
-        e.getPlayer().sendMessage("§5§l✦ §fДобро пожаловать на §5ASTRIXA §5§l✦");
+        if (plugin.getConfig().getBoolean("join-message.enabled", true)) {
+            String message = plugin.getConfig().getString("join-message.format", "&5&l✦ &fДобро пожаловать на &5ASTRIXA &5&l✦");
+            e.getPlayer().sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                .deserialize(hud.fill(message, e.getPlayer())));
+        }
     }
 
     @EventHandler
