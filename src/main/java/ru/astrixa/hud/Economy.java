@@ -7,9 +7,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-// Валюты: main = монеты, credit = аметисты. Хранится в data.yml
+// Валюты: main = монеты, credit = аметисты. Хранится в data.yml.
 public final class Economy {
-
     private final JavaPlugin plugin;
     private final File file;
     private YamlConfiguration data;
@@ -21,7 +20,9 @@ public final class Economy {
     }
 
     private void load() {
-        if (!plugin.getDataFolder().exists()) plugin.getDataFolder().mkdirs();
+        if (!plugin.getDataFolder().exists() && !plugin.getDataFolder().mkdirs()) {
+            plugin.getLogger().warning("Не удалось создать папку плагина.");
+        }
         data = YamlConfiguration.loadConfiguration(file);
     }
 
@@ -43,11 +44,11 @@ public final class Economy {
     }
 
     public void add(UUID id, String currency, long value) {
-        set(id, currency, get(id, currency) + value);
+        if (value > 0) set(id, currency, get(id, currency) + value);
     }
 
     public void remove(UUID id, String currency, long value) {
-        set(id, currency, get(id, currency) - value);
+        if (value > 0) set(id, currency, get(id, currency) - value);
     }
 
     public static boolean isValid(String currency) {
