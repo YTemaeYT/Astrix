@@ -7,12 +7,9 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public final class HudListener implements Listener {
-
-    private final AstrixaHUD plugin;
     private final HudManager hud;
 
     public HudListener(AstrixaHUD plugin, HudManager hud) {
-        this.plugin = plugin;
         this.hud = hud;
     }
 
@@ -25,8 +22,6 @@ public final class HudListener implements Listener {
     public void onDeath(PlayerDeathEvent e) {
         Player victim = e.getEntity();
         hud.addDeath(victim.getUniqueId());
-        if (victim.getKiller() != null) {
-            hud.addKill(victim.getKiller().getUniqueId());
-        }
+        if (victim.getKiller() != null) hud.addKill(victim.getKiller().getUniqueId());
     }
 }
