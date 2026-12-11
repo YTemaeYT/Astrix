@@ -81,7 +81,7 @@ public final class HudManager {
         );
         String background = plugin.getConfig().getBoolean("actionbar.resource-pack-background", true)
                 ? AstrixaHUD.BOTTOM_BAR + AstrixaHUD.BACK + AstrixaHUD.FWD : "";
-        int offset = Math.max(0, Math.min(80, plugin.getConfig().getInt("actionbar.left-offset", 0)));
+        int offset = Math.max(0, Math.min(80, plugin.getConfig().getInt("actionbar.left-offset", 18)));
         String leftShift = AstrixaHUD.BACK.repeat(offset);
         p.sendActionBar(legacy(background + leftShift + fill(fmt, p)));
     }
