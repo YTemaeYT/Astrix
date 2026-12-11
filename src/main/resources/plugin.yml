@@ -1,5 +1,5 @@
 name: AstrixaHUD
-version: 3.1
+version: 7.1
 main: ru.astrixa.hud.AstrixaHUD
 api-version: '1.21'
 commands:
@@ -19,8 +19,11 @@ permissions:
     description: Управление экономикой
     default: op
   astrixa.rank.admin:
+    description: Ранг администратора в HUD
     default: op
   astrixa.rank.youtube:
+    description: Ранг YouTube в HUD
     default: false
   astrixa.rank.premium:
+    description: Ранг Premium в HUD
     default: false
