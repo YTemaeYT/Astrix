@@ -1,5 +1,5 @@
 name: AstrixaHUD
-version: 3.0
+version: 3.1
 main: ru.astrixa.hud.AstrixaHUD
 api-version: '1.21'
 commands:
@@ -8,6 +8,9 @@ commands:
     usage: /eco <add|remove|set|balance> <main|credit> <ник> [сумма]
     permission: astrixa.eco
     permission-message: Нет прав
+  astrixa:
+    description: Управление плагином
+    permission: astrixa.eco
   profile:
     description: Профиль игрока
     aliases: [prof]
@@ -15,3 +18,9 @@ permissions:
   astrixa.eco:
     description: Управление экономикой
     default: op
+  astrixa.rank.admin:
+    default: op
+  astrixa.rank.youtube:
+    default: false
+  astrixa.rank.premium:
+    default: false
