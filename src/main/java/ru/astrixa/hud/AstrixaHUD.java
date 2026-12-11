@@ -33,6 +33,8 @@ public final class AstrixaHUD extends JavaPlugin {
         getCommand("eco").setExecutor(this::onEco);
         getCommand("profile").setExecutor(this::onProfile);
         getCommand("astrixa").setExecutor(this::onAdmin);
+        new ExpansionSystem(this);
+        new AdvancedCaseSystem(this);
         scheduleHudTask();
         getLogger().info("AstrixaHUD 7.1 включён");
     }
