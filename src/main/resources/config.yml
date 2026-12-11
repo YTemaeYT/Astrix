@@ -13,9 +13,9 @@ update-interval-ticks: 20
 actionbar:
   enabled: true
   resource-pack-background: true
-  # Дополнительный сдвиг строки влево. 0 — без сдвига.
+  # Дополнительный сдвиг строки влево. 0 — без дополнительного сдвига.
   # Точное положение зависит от ширины BACK-символа в твоём ресурспаке.
-  left-offset: 0
+  left-offset: 18
   format: "{coin} &e{main}  &8|  {amethyst} &d{credit}"
 
 tab:
