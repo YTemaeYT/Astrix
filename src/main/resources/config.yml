@@ -1,15 +1,21 @@
-# AstrixaHUD 3.1 — основные элементы интерфейса настраиваются здесь.
-# Цвета: &0-&f, &l жирный, &o курсив, &r сброс. Применить: /astrixa reload
-# Переменные: {player} {display_name} {rank} {online} {max_players} {world} {ping}
-# {main} {credit} {kills} {deaths} {coin} {amethyst} {sword} {skull} {crystal}
+# AstrixaHUD 7.1 — настройки HUD7.
+# Изменения применяются командой /astrixa reload.
+# Цвета: &0-&f, &l жирный, &o курсив, &r сброс.
+#
+# Переменные:
+# {player} ник, {display_name} отображаемое имя, {rank} ранг,
+# {online} онлайн, {max_players} лимит, {world} мир, {ping} пинг,
+# {main} монеты, {credit} аметисты, {kills} убийства, {deaths} смерти,
+# {coin} {amethyst} {sword} {skull} {crystal} — символы ресурспака.
 
 update-interval-ticks: 20
 
 actionbar:
   enabled: true
   resource-pack-background: true
-  # Смещение строки влево. Точное положение зависит от символа BACK в ресурспаке.
-  left-offset: 18
+  # Дополнительный сдвиг строки влево. 0 — без сдвига.
+  # Точное положение зависит от ширины BACK-символа в твоём ресурспаке.
+  left-offset: 0
   format: "{coin} &e{main}  &8|  {amethyst} &d{credit}"
 
 tab:
@@ -17,8 +23,8 @@ tab:
   banner: true
   banner-lines: 5
   header:
-    - "&5&l✦ ASTRIXA ✦"
-    - "&fИгрок: &d{player} &8| &fРанг: {rank}"
+    - "&fИгрок: &d{player}"
+    - "&fРанг: {rank}"
     - "&fОнлайн: &d{online}&7/&f{max_players}"
     - "&aastrixa.mcsh.gg"
   footer:
@@ -28,8 +34,14 @@ tab:
 
 scoreboard:
   enabled: true
+  # true — сохранить HUD7-текстуру заголовка из ресурспака.
+  # false — использовать текст ниже.
+  resource-pack-title: true
   title: "&a&lПРОФИЛЬ"
-  resource-pack-background: false
+  # true — сохранить фоновые полосы HUD7 (глифы E020-E02E).
+  # false — обычные строки без текстуры.
+  resource-pack-rows: true
+  # Сверху вниз. Максимум 14 строк, пустые строки тоже поддерживаются.
   lines:
     - "&aПРОФИЛЬ"
     - "&a✦ &fНик: &d{player}"
@@ -52,7 +64,7 @@ join-message:
 placeholders:
   default-rank: "&7[Игрок]"
 
-# Формат permission|ранг. Сильные ранги указывай первыми.
+# Формат: "permission|цветной текст". Приоритет сверху вниз.
 ranks:
   permissions:
     - "astrixa.rank.admin|&c[Админ]"
