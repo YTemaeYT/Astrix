@@ -1,8 +1,7 @@
 package ru.astrixa.hud;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -14,9 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-// Скорборд, таб и action bar в стиле фото
 public final class HudManager {
-
     private final AstrixaHUD plugin;
     private final Economy economy;
     private final Map<UUID, Integer> kills = new HashMap<>();
@@ -40,18 +37,28 @@ public final class HudManager {
         }
     }
 
-    // Нижняя строка: монеты | аметисты
-    private void updateActionBar(Player p) {
-        // полоса из пака, затем сдвиг назад и текст поверх неё
-        p.sendActionBar(
-                net.kyori.adventure.text.Component.text(
-                        AstrixaHUD.BOTTOM_BAR + AstrixaHUD.BACK + AstrixaHUD.FWD
-                        + ChatColor.YELLOW + AstrixaHUD.COIN + " " + economy.get(p.getUniqueId(), "main")
-                        + ChatColor.DARK_GRAY + "  |  "
-                        + ChatColor.LIGHT_PURPLE + AstrixaHUD.AMETHYST + " " + economy.get(p.getUniqueId(), "credit")));
+    private String fill(String s, Player p) {
+        UUID id = p.getUniqueId();
+        return s.replace("{player}", p.getName())
+                .replace("{online}", String.valueOf(Bukkit.getOnlinePlayers().size()))
+                .replace("{main}", String.valueOf(economy.get(id, "main")))
+                .replace("{credit}", String.valueOf(economy.get(id, "credit")))
+                .replace("{coin}", AstrixaHUD.COIN)
+                .replace("{amethyst}", AstrixaHUD.AMETHYST)
+                .replace("{sword}", AstrixaHUD.SWORD)
+                .replace("{skull}", AstrixaHUD.SKULL)
+                .replace("{crystal}", AstrixaHUD.CRYSTAL);
     }
 
-    // Строки панели: полоски пака (E020..E02E), текст поверх через сдвиг назад
+    private Component legacy(String text) {
+        return LegacyComponentSerializer.legacyAmpersand().deserialize(text);
+    }
+
+    private void updateActionBar(Player p) {
+        String fmt = plugin.getConfig().getString("actionbar.format", "{coin} &e{main}  &8|  {amethyst} &d{credit}");
+        p.sendActionBar(legacy(AstrixaHUD.BOTTOM_BAR + AstrixaHUD.BACK + AstrixaHUD.FWD + fill(fmt, p)));
+    }
+
     static String row(int i) { return Character.toString((char) (0xE020 + i)); }
     static final String PANEL_BACK = Character.toString((char) 0xF003);
     static final String PANEL_PAD = Character.toString((char) 0xF004);
@@ -73,40 +80,26 @@ public final class HudManager {
             ChatColor.GREEN + "СТАТИСТИКА",
             ChatColor.GRAY + AstrixaHUD.SWORD + " Убийства: " + ChatColor.LIGHT_PURPLE + kills(id),
             ChatColor.GRAY + AstrixaHUD.SKULL + " Смерти: " + ChatColor.LIGHT_PURPLE + deaths(id),
-            "  ",
-            "   ",
-            ChatColor.GREEN + "astrixa.mcsh.gg",
-            "    ",
+            "  ", "   ", ChatColor.GREEN + "astrixa.mcsh.gg", "    "
         };
         for (int r = 0; r < lines.length; r++) {
-            // полоска строки -> сдвиг назад -> небольшой отступ -> текст
             String entry = row(r + 1) + PANEL_BACK + PANEL_PAD + lines[r];
             obj.getScore(entry).setScore(lines.length - r);
         }
         p.setScoreboard(board);
     }
 
-    // Таб: шапка с онлайном и аметистами, подвал с адресом
     private void updateTab(Player p) {
-        int online = Bukkit.getOnlinePlayers().size();
-        Component header = Component.empty()
-                .append(Component.text(AstrixaHUD.BANNER, NamedTextColor.WHITE))
-                .append(Component.newline())
-                .append(Component.text(AstrixaHUD.CRYSTAL + " ", NamedTextColor.GREEN))
-                .append(Component.text("ASTRIXA", NamedTextColor.LIGHT_PURPLE).decorate(TextDecoration.BOLD))
-                .append(Component.text(" " + AstrixaHUD.CRYSTAL, NamedTextColor.GREEN))
-                .append(Component.newline())
-                .append(Component.text("── АНАРХИЯ #1 ──", NamedTextColor.DARK_PURPLE))
-                .append(Component.newline())
-                .append(Component.text("Онлайн: ", NamedTextColor.WHITE))
-                .append(Component.text(online, NamedTextColor.LIGHT_PURPLE))
-                .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                .append(Component.text(AstrixaHUD.AMETHYST + " " + economy.get(p.getUniqueId(), "credit"), NamedTextColor.LIGHT_PURPLE));
-        Component footer = Component.empty()
-                .append(Component.text("✦ ДОБРО ПОЖАЛОВАТЬ ✦", NamedTextColor.GREEN).decorate(TextDecoration.BOLD))
-                .append(Component.newline())
-                .append(Component.text("astrixa.mcsh.gg", NamedTextColor.GREEN));
-        p.sendPlayerListHeaderAndFooter(header, footer);
-        p.playerListName(Component.text("✦ ", NamedTextColor.GREEN).append(Component.text(p.getName(), NamedTextColor.WHITE)));
+        StringBuilder header = new StringBuilder();
+        if (plugin.getConfig().getBoolean("tab.banner", true)) {
+            header.append(AstrixaHUD.BANNER);
+            int n = plugin.getConfig().getInt("tab.banner-lines", 5);
+            for (int i = 0; i < n; i++) header.append("\n");
+        }
+        for (String line : plugin.getConfig().getStringList("tab.header")) header.append(fill(line, p)).append("\n");
+        StringBuilder footer = new StringBuilder();
+        for (String line : plugin.getConfig().getStringList("tab.footer")) footer.append(fill(line, p)).append("\n");
+        p.sendPlayerListHeaderAndFooter(legacy(header.toString()), legacy(footer.toString()));
+        p.playerListName(legacy("&a✦ &f" + p.getName()));
     }
 }
