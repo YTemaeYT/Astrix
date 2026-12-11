@@ -9,6 +9,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class AstrixaHUD extends JavaPlugin {
+    // HUD7 resource-pack glyphs.
     public static final String COIN = "\uE000";
     public static final String AMETHYST = "\uE001";
     public static final String SWORD = "\uE002";
@@ -18,8 +19,6 @@ public final class AstrixaHUD extends JavaPlugin {
     public static final String BOTTOM_BAR = "\uE011";
     public static final String BACK = "\uF001";
     public static final String FWD = "\uF002";
-    public static final String PANEL_BACK = "\uF003";
-    public static final String PANEL_PAD = "\uF004";
 
     private Economy economy;
     private HudManager hud;
@@ -31,17 +30,17 @@ public final class AstrixaHUD extends JavaPlugin {
         economy = new Economy(this);
         hud = new HudManager(this, economy);
         getServer().getPluginManager().registerEvents(new HudListener(this, hud), this);
-        if (getCommand("eco") != null) getCommand("eco").setExecutor(this::onEco);
-        if (getCommand("profile") != null) getCommand("profile").setExecutor(this::onProfile);
-        if (getCommand("astrixa") != null) getCommand("astrixa").setExecutor(this::onAdmin);
+        getCommand("eco").setExecutor(this::onEco);
+        getCommand("profile").setExecutor(this::onProfile);
+        getCommand("astrixa").setExecutor(this::onAdmin);
         scheduleHudTask();
-        getLogger().info("AstrixaHUD 3.1 включён");
+        getLogger().info("AstrixaHUD 7.1 включён");
     }
 
     private void scheduleHudTask() {
         if (task != null) task.cancel();
         long interval = Math.max(1L, getConfig().getLong("update-interval-ticks", 20L));
-        task = Bukkit.getScheduler().runTaskTimer(this, hud::refreshAll, 1L, interval);
+        task = Bukkit.getScheduler().runTaskTimer(this, hud::refreshAll, 20L, interval);
     }
 
     @Override
@@ -53,6 +52,7 @@ public final class AstrixaHUD extends JavaPlugin {
     public Economy economy() { return economy; }
     public HudManager hud() { return hud; }
 
+    // /eco add|remove|set|balance <main|credit> <ник> [сумма]
     private boolean onEco(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length < 3) {
             sender.sendMessage(ChatColor.RED + "Использование: /eco <add|remove|set|balance> <main|credit> <ник> [сумма]");
@@ -82,7 +82,7 @@ public final class AstrixaHUD extends JavaPlugin {
             amount = Long.parseLong(args[3]);
             if (amount <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            sender.sendMessage(ChatColor.RED + "Сумма должна быть положительным целым числом");
+            sender.sendMessage(ChatColor.RED + "Сумма должна быть положительным числом");
             return true;
         }
         switch (action) {
@@ -94,8 +94,10 @@ public final class AstrixaHUD extends JavaPlugin {
                 return true;
             }
         }
-        sender.sendMessage(ChatColor.GREEN + "Готово: " + target.getName() + " " + currency + " = " + economy.get(target.getUniqueId(), currency));
-        target.sendMessage(ChatColor.GREEN + "Баланс обновлён: " + currency + " = " + economy.get(target.getUniqueId(), currency));
+        sender.sendMessage(ChatColor.GREEN + "Готово: " + target.getName() + " " + currency + " = "
+                + economy.get(target.getUniqueId(), currency));
+        target.sendMessage(ChatColor.GREEN + "Баланс обновлён: " + currency + " = "
+                + economy.get(target.getUniqueId(), currency));
         return true;
     }
 
@@ -105,7 +107,9 @@ public final class AstrixaHUD extends JavaPlugin {
             scheduleHudTask();
             hud.refreshAll();
             sender.sendMessage(ChatColor.GREEN + "config.yml перезагружен, HUD обновлён");
-        } else sender.sendMessage(ChatColor.RED + "Использование: /astrixa reload");
+        } else {
+            sender.sendMessage(ChatColor.RED + "Использование: /astrixa reload");
+        }
         return true;
     }
 
@@ -114,14 +118,14 @@ public final class AstrixaHUD extends JavaPlugin {
             sender.sendMessage("Только для игроков");
             return true;
         }
-        sender.sendMessage(ChatColor.GREEN + "ПРОФИЛЬ");
-        sender.sendMessage(ChatColor.GREEN + "✦ " + ChatColor.WHITE + "Ник: " + p.getName());
-        sender.sendMessage(ChatColor.GREEN + "✦ " + ChatColor.WHITE + "Ранг: " + ChatColor.GRAY + "[Игрок]");
-        sender.sendMessage(ChatColor.LIGHT_PURPLE + AMETHYST + " Аметисты: " + economy.get(p.getUniqueId(), "credit"));
-        sender.sendMessage(ChatColor.YELLOW + COIN + " Монеты: " + economy.get(p.getUniqueId(), "main"));
-        sender.sendMessage(ChatColor.GREEN + "СТАТИСТИКА");
-        sender.sendMessage(ChatColor.GRAY + SWORD + " Убийства: " + hud.kills(p.getUniqueId()));
-        sender.sendMessage(ChatColor.GRAY + SKULL + " Смерти: " + hud.deaths(p.getUniqueId()));
+        p.sendMessage(ChatColor.GREEN + "ПРОФИЛЬ");
+        p.sendMessage(ChatColor.GREEN + "✦ " + ChatColor.WHITE + "Ник: " + p.getName());
+        p.sendMessage(ChatColor.GREEN + "✦ " + ChatColor.WHITE + "Ранг: " + ChatColor.GRAY + "[Игрок]");
+        p.sendMessage(ChatColor.LIGHT_PURPLE + AMETHYST + " Аметисты: " + economy.get(p.getUniqueId(), "credit"));
+        p.sendMessage(ChatColor.YELLOW + COIN + " Монеты: " + economy.get(p.getUniqueId(), "main"));
+        p.sendMessage(ChatColor.GREEN + "СТАТИСТИКА");
+        p.sendMessage(ChatColor.GRAY + SWORD + " Убийства: " + hud.kills(p.getUniqueId()));
+        p.sendMessage(ChatColor.GRAY + SKULL + " Смерти: " + hud.deaths(p.getUniqueId()));
         return true;
     }
 }
